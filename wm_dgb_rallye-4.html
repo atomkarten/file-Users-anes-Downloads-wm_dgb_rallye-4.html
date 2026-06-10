@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WM 2026 – Digital-Rallye</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --g:#1a7a3c; --gl:#2db852; --gp:#e6f7ec;
+  --gold:#b8860b; --goldl:#daa520; --goldp:#fffaed;
+  --red:#b83232; --redp:#fdecea;
+  --blue:#1a4fa0; --bluep:#e8eef9;
+  --orange:#c45c0a; --orangep:#fff0e6;
+  --gray:#f4f4f2; --border:#ddd; --muted:#666;
+  --dark:#1a1a1a; --white:#fff;
+  --radius:12px; --shadow:0 2px 14px rgba(0,0,0,.08);
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Nunito',sans-serif; background:#eef0ee; color:var(--dark); font-size:16px; line-height:1.6; }
+h1,h2,h3 { font-family:'Bebas Neue',sans-serif; letter-spacing:1px; }
+
+/* HEADER */
+.hdr { background:var(--g); color:#fff; text-align:center; padding:1.75rem 1rem 1.5rem; }
+.hdr h1 { font-size:clamp(2.2rem,6vw,3.5rem); line-height:1; }
+.hdr p { opacity:.8; font-size:.9rem; margin-top:5px; }
+
+/* SCREENS */
+.screen { display:none; }
+.screen.active { display:block; }
+.wrap { max-width:780px; margin:0 auto; padding:1.5rem 1rem 5rem; }
+
+/* CARD */
+.card { background:var(--white); border-radius:var(--radius); box-shadow:var(--shadow); padding:1.75rem; margin-bottom:1.25rem; }
+
+/* BUTTONS */
+.btn { padding:11px 22px; border:none; border-radius:8px; font-size:.92rem; font-family:'Bebas Neue',sans-serif; letter-spacing:.8px; cursor:pointer; transition:all .15s; display:inline-flex; align-items:center; gap:6px; }
+.btn:active { transform:scale(.97); }
+.btn-g { background:var(--g); color:#fff; } .btn-g:hover { background:var(--gl); }
+.btn-out { background:transparent; color:var(--g); border:1.5px solid var(--g); } .btn-out:hover { background:var(--gp); }
+.btn-gray { background:#e8e8e8; color:#555; border:1px solid #ccc; } .btn-gray:hover { background:#ddd; }
+.btn-sm { padding:8px 15px; font-size:.82rem; }
+.btn-skip { background:transparent; color:#aaa; border:1px solid #ccc; font-size:.78rem; padding:6px 14px; font-family:'Nunito',sans-serif; font-weight:700; cursor:pointer; border-radius:6px; transition:all .15s; }
+.btn-skip:hover { color:var(--red); border-color:var(--red); }
+
+/* INPUTS */
+input[type=text], textarea, select {
+  width:100%; padding:11px 14px; border:1.5px solid var(--border);
+  border-radius:8px; font-size:.95rem; font-family:'Nunito',sans-serif;
+  outline:none; background:#fff; transition:border-color .2s;
+}
+input:focus, textarea:focus { border-color:var(--gl); }
+input.inp-ok { border-color:var(--gl); background:var(--gp); }
+input.inp-err { border-color:var(--red); background:var(--redp); }
+textarea { resize:vertical; min-height:80px; }
+
+/* INTRO */
+.tag { display:inline-flex; align-items:center; gap:5px; font-size:.78rem; font-weight:700; padding:4px 12px; border-radius:99px; }
+.t-g { background:var(--gp); color:var(--g); }
+.t-b { background:var(--bluep); color:var(--blue); }
+.t-o { background:var(--orangep); color:var(--orange); }
+.t-r { background:var(--redp); color:var(--red); }
+.rule-row { display:flex; gap:12px; align-items:flex-start; font-size:.9rem; margin-bottom:10px; }
+.rn { background:var(--g); color:#fff; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.78rem; flex-shrink:0; margin-top:2px; }
+
+/* TOP BAR */
+.topbar { background:var(--white); border-radius:var(--radius); box-shadow:var(--shadow); padding:1rem 1.5rem; margin-bottom:1.25rem; display:flex; align-items:center; gap:1.25rem; flex-wrap:wrap; }
+.prog-info { flex:1; min-width:160px; }
+.prog-lbl { font-size:.75rem; color:var(--muted); font-weight:800; text-transform:uppercase; letter-spacing:.5px; margin-bottom:3px; }
+.prog-bar { background:#e4e4e4; border-radius:99px; height:8px; overflow:hidden; }
+.prog-fill { height:100%; background:var(--g); border-radius:99px; transition:width .4s; }
+.score-box { text-align:center; }
+.score-box .sn { font-family:'Bebas Neue',sans-serif; font-size:2rem; color:var(--g); line-height:1; }
+.score-box .sl { font-size:.68rem; text-transform:uppercase; color:var(--muted); font-weight:700; }
+
+/* LÖSUNGSWORT */
+.lw-bar { background:var(--goldp); border:2px solid var(--goldl); border-radius:var(--radius); padding:.875rem 1.4rem; margin-bottom:1.25rem; }
+.lw-bar h3 { font-family:'Nunito',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:1.5px; color:var(--gold); font-weight:800; margin-bottom:8px; }
+.lboxes { display:flex; flex-wrap:wrap; gap:5px; }
+.lb { width:36px; height:44px; border:2px solid var(--goldl); border-radius:7px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#fff; position:relative; transition:all .3s; }
+.lb .lc { font-family:'Bebas Neue',sans-serif; font-size:1.35rem; color:var(--g); line-height:1; }
+.lb .li { font-size:.52rem; color:var(--muted); position:absolute; bottom:2px; right:3px; }
+.lb.empty .lc { color:transparent; }
+.lb.lit { background:var(--gp); border-color:var(--g); }
+
+/* STATION NAV */
+.station-nav { background:var(--white); border-radius:var(--radius); box-shadow:var(--shadow); padding:1rem 1.4rem; margin-bottom:1.25rem; }
+.station-nav h3 { font-family:'Nunito',sans-serif; font-size:.72rem; text-transform:uppercase; letter-spacing:1px; color:var(--muted); font-weight:800; margin-bottom:10px; }
+.nav-dots { display:flex; flex-wrap:wrap; gap:6px; }
+.ndot { width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:.72rem; font-weight:800; border:2px solid var(--border); color:var(--muted); background:var(--gray); cursor:pointer; transition:all .2s; position:relative; }
+.ndot:hover { border-color:var(--gl); color:var(--g); }
+.ndot.done { background:var(--gp); border-color:var(--gl); color:var(--g); }
+.ndot.cur { background:var(--g); border-color:var(--g); color:#fff; }
+.ndot.done::after { content:'✓'; position:absolute; top:-5px; right:-5px; background:var(--gl); color:#fff; width:14px; height:14px; border-radius:50%; font-size:.55rem; display:flex; align-items:center; justify-content:center; }
+
+/* STATION CARD */
+.sc { background:var(--white); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; margin-bottom:1.25rem; }
+.sc-head { padding:1.1rem 1.5rem; border-bottom:1px solid #eee; background:var(--gray); display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.sc-icon { width:46px; height:46px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; flex-shrink:0; }
+.sc-meta { flex:1; min-width:130px; }
+.sc-meta .sm-top { font-size:.72rem; color:var(--muted); font-weight:800; text-transform:uppercase; letter-spacing:.5px; }
+.sc-meta .sm-title { font-family:'Bebas Neue',sans-serif; font-size:1.3rem; line-height:1.1; }
+.lw-badge { background:var(--goldp); border:1px solid var(--goldl); border-radius:6px; padding:4px 10px; font-size:.78rem; color:var(--gold); font-weight:800; white-space:nowrap; }
+.lw-badge strong { font-size:1rem; color:var(--g); }
+.cat-badge { font-size:.7rem; font-weight:800; padding:3px 10px; border-radius:99px; text-transform:uppercase; letter-spacing:.4px; }
+.c-wm { background:#fff3cd; color:#856404; }
+.c-file { background:#f2eeff; color:#6233a0; }
+.c-word { background:var(--orangep); color:var(--orange); }
+.c-net { background:var(--bluep); color:var(--blue); }
+.c-sec { background:var(--redp); color:var(--red); }
+.c-dgb { background:var(--gp); color:var(--g); }
+
+/* STEP PROGRESS */
+.step-prog { display:flex; gap:5px; padding:.7rem 1.5rem .3rem; }
+.sp { flex:1; height:4px; border-radius:99px; background:#e4e4e4; transition:background .3s; }
+.sp.done { background:var(--g); }
+.sp.cur { background:var(--goldl); }
+
+/* STEP BODY */
+.sb { padding:.3rem 1.5rem 1.5rem; }
+.step-badge { display:inline-block; font-size:.68rem; font-weight:800; padding:2px 10px; border-radius:99px; margin-bottom:8px; text-transform:uppercase; letter-spacing:.4px; }
+.step-q { font-size:1rem; font-weight:700; line-height:1.65; margin-bottom:1rem; white-space:pre-wrap; }
+
+/* TASK BOX */
+.task-box { border:2px dashed var(--gl); border-radius:8px; padding:.875rem 1.1rem; margin-bottom:1rem; background:var(--gp); }
+.task-box .tb-title { font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:1px; color:var(--g); margin-bottom:6px; }
+.task-box ol { padding-left:1.2rem; font-size:.88rem; line-height:1.9; }
+.task-box .tb-note { font-size:.78rem; color:var(--g); font-weight:700; margin-top:8px; padding-top:7px; border-top:1px solid #b2dfc0; }
+
+/* MC */
+.mc-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:1rem; }
+@media(max-width:460px){ .mc-grid { grid-template-columns:1fr; } }
+.mc-opt { padding:10px 13px; border:1.5px solid var(--border); border-radius:8px; background:#fff; cursor:pointer; font-size:.88rem; font-family:'Nunito',sans-serif; text-align:left; transition:all .15s; color:var(--dark); font-weight:600; line-height:1.4; }
+.mc-opt:hover:not(:disabled) { border-color:var(--gl); background:var(--gp); }
+.mc-opt.mc-ok { border-color:var(--gl); background:var(--gp); color:var(--g); font-weight:800; }
+.mc-opt.mc-err { border-color:var(--red); background:var(--redp); color:var(--red); }
+.mc-opt:disabled { cursor:default; }
+
+/* CHECKBOXES */
+.cb-list { display:flex; flex-direction:column; gap:6px; margin-bottom:1rem; }
+.cb-row { display:flex; align-items:flex-start; gap:10px; padding:9px 13px; border:1.5px solid var(--border); border-radius:8px; cursor:pointer; font-size:.88rem; font-weight:600; transition:all .15s; background:#fff; }
+.cb-row:hover { background:var(--gp); border-color:var(--gl); }
+.cb-row input { width:17px; height:17px; flex-shrink:0; margin-top:2px; accent-color:var(--g); cursor:pointer; }
+.cb-row.cb-ok { background:var(--gp); border-color:var(--gl); }
+.cb-row.cb-err { background:var(--redp); border-color:var(--red); }
+
+/* UPLOAD */
+.upload-warn { background:#fff3cd; border-radius:7px; padding:8px 12px; font-size:.8rem; color:#856404; font-weight:700; margin-bottom:10px; }
+.upload-area { border:2px dashed var(--border); border-radius:8px; padding:1.5rem 1rem; text-align:center; cursor:pointer; transition:all .2s; background:#fafafa; margin-bottom:.75rem; position:relative; }
+.upload-area:hover { border-color:var(--gl); background:var(--gp); }
+.upload-area input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+.upload-area .ua-icon { font-size:2rem; margin-bottom:5px; }
+.upload-area .ua-text { font-size:.88rem; color:var(--muted); font-weight:600; }
+.upload-area .ua-sub { font-size:.75rem; color:var(--muted); margin-top:2px; }
+.confirm-wrap { display:none; margin:8px 0; }
+.confirm-wrap.show { display:block; }
+.confirm-title { font-weight:800; font-size:.88rem; margin-bottom:7px; }
+.confirm-preview { background:#f0f0f0; border-radius:8px; padding:8px; margin-bottom:10px; text-align:center; }
+
+/* FEEDBACK */
+.fb { padding:10px 14px; border-radius:8px; font-size:.88rem; font-weight:700; margin-top:8px; display:none; }
+.fb.show { display:block; }
+.fb.ok { background:var(--gp); color:var(--g); }
+.fb.err { background:var(--redp); color:var(--red); }
+
+/* HINT */
+.hint-box { background:var(--bluep); border-left:3px solid var(--blue); padding:9px 13px; font-size:.84rem; color:var(--blue); font-weight:600; margin-bottom:.75rem; display:none; border-radius:0 8px 8px 0; }
+.hint-box.show { display:block; }
+
+/* BOTTOM ACTIONS */
+.step-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; }
+
+/* WIN */
+.win-card { background:#fff; border-radius:var(--radius); box-shadow:var(--shadow); padding:2.5rem 2rem; text-align:center; margin-bottom:1.5rem; }
+.win-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:1.5rem 0; }
+.wstat { background:var(--gray); border-radius:8px; padding:.9rem .5rem; }
+.wstat .wsn { font-family:'Bebas Neue',sans-serif; font-size:2rem; color:var(--g); }
+.wstat .wsl { font-size:.68rem; text-transform:uppercase; color:var(--muted); font-weight:700; }
+.sol-box { background:var(--g); color:#fff; border-radius:var(--radius); padding:1.5rem; margin:1.25rem 0; }
+.sol-box p { font-size:.85rem; opacity:.8; margin-bottom:5px; }
+.sol-box .sw { font-family:'Bebas Neue',sans-serif; font-size:2.8rem; letter-spacing:5px; }
+
+@media(max-width:500px) {
+  .sc-head { padding:.9rem 1.1rem; } .step-prog { padding:.6rem 1.1rem .3rem; } .sb { padding:.2rem 1.1rem 1.25rem; }
+  .win-stats { grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div style="font-size:2.8rem;margin-bottom:4px">⚽</div>
+  <h1>WM 2026 – Digital-Rallye</h1>
+  <p>Digitale Grundbildung × Fußball WM 2026</p>
+</header>
+
+<!-- ══════════ INTRO ══════════ -->
+<div id="s-intro" class="screen active">
+<div class="wrap">
+  <div class="card">
+    <h2 style="font-size:1.9rem;color:var(--g);margin-bottom:.5rem">⚽ Deine Mission!</h2>
+    <p style="color:var(--muted);margin-bottom:.75rem;font-size:.92rem">
+      Du bist IT-Spezialistin / IT-Spezialist beim WM 2026 Organisations-Komitee!
+      Löse alle <strong>18 Stationen</strong> rund um Fußball und Digitale Grundbildung.
+      Manche Aufgaben erledigst du hier, andere <strong>am Laptop</strong> (Word, Internet, Screenshots).
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin:1rem 0">
+      <span class="tag t-g">⚽ WM-Wissen</span>
+      <span class="tag t-b">🌐 Internetrecherche</span>
+      <span class="tag t-o">📝 Word & Excel</span>
+      <span class="tag t-r">🔒 Sicherheit</span>
+      <span class="tag" style="background:#f2eeff;color:#6233a0">📁 Dateien & Ordner</span>
+    </div>
+    <div class="rule-row"><span class="rn">1</span><span>Jede Station hat <strong>mehrere Aufgaben</strong> – alle müssen gelöst werden.</span></div>
+    <div class="rule-row"><span class="rn">2</span><span>Du kannst <strong>frei zwischen den Stationen wechseln</strong> – über die Übersicht oben.</span></div>
+    <div class="rule-row"><span class="rn">3</span><span>Bei Laptop-Aufgaben: erledigen → <strong>Screenshot oder Datei hochladen</strong>.</span></div>
+    <div class="rule-row"><span class="rn">4</span><span>Jede erledigte Station gibt einen <strong>goldenen Buchstaben</strong> – schreib ihn auf!</span></div>
+    <div class="rule-row"><span class="rn">5</span><span>Wer zuerst das <strong>vollständige Lösungswort</strong> abgibt, gewinnt den Hauptpreis! 🏆</span></div>
+    <div style="background:var(--gp);border-radius:8px;padding:10px 14px;font-size:.85rem;color:var(--g);font-weight:600;margin:1rem 0">
+      ⏱️ Plane ca. <strong>1,5 Stunden</strong> ein. Du kannst jede Aufgabe überspringen wenn du feststeckst.
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:.5rem">
+      <input type="text" id="pname" placeholder="Dein Name …" style="max-width:240px" maxlength="30" autocomplete="off"
+        onkeydown="if(event.key==='Enter')startGame()"/>
+      <button class="btn btn-g" onclick="startGame()">Los geht's ⚽</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════ GAME ══════════ -->
+<div id="s-game" class="screen">
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="prog-info">
+      <div class="prog-lbl" id="plbl">Station 1 von 18</div>
+      <div class="prog-bar"><div class="prog-fill" id="pfill" style="width:0%"></div></div>
+      <div style="font-size:.75rem;color:var(--muted);margin-top:4px" id="done-lbl">0 von 18 erledigt</div>
+    </div>
+    <div class="score-box">
+      <div class="sn" id="scorenum">0</div>
+      <div class="sl">Punkte</div>
+    </div>
+  </div>
+
+  <div class="lw-bar">
+    <h3>🔑 Lösungswort – jeden Buchstaben aufschreiben!</h3>
+    <div class="lboxes" id="lboxes"></div>
+  </div>
+
+  <div class="station-nav">
+    <h3>📋 Alle Stationen – klicke um zu wechseln</h3>
+    <div class="nav-dots" id="nav-dots"></div>
+  </div>
+
+  <div id="station-area"></div>
+
+</div>
+</div>
+
+<!-- ══════════ WIN ══════════ -->
+<div id="s-win" class="screen">
+<div class="wrap">
+  <div class="win-card">
+    <div style="font-size:4.5rem">🏆</div>
+    <h2 style="font-size:3rem;color:var(--g)">MISSION ERFÜLLT!</h2>
+    <div style="font-size:1rem;color:var(--muted);margin:.4rem 0 1.25rem" id="wname">Super!</div>
+    <div class="sol-box">
+      <p>Das Lösungswort lautet:</p>
+      <div class="sw" id="solword">OFFSIDE</div>
+    </div>
+    <p style="font-size:.88rem;color:var(--muted);margin-bottom:1.5rem">Zeig dieses Wort sofort deiner Lehrperson! 🎉</p>
+    <div class="win-stats">
+      <div class="wstat"><div class="wsn" id="wst">0</div><div class="wsl">Stationen</div></div>
+      <div class="wstat"><div class="wsn" id="wsp">0</div><div class="wsl">Punkte</div></div>
+      <div class="wstat"><div class="wsn" id="wsh">0</div><div class="wsl">Tipps</div></div>
+    </div>
+    <button class="btn btn-out" onclick="restartGame()">Nochmal spielen</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// LÖSUNGSWORT: OFFSIDE (7 Buchstaben)
+// Stationen 2,4,6,8,10,12,14 geben je einen Buchstaben
+// ════════════════════════════════════════════════════
+const SOLUTION = "OFFSIDE";
+const LETTER_STATIONS = [1,3,5,7,9,11,13]; // 0-based indices
+
+// ════════════════════════════════════════════════════
+// STATIONEN
+// Step-Typen: mc | cb | text | upload
+// text-Felder: answer, accept[] (flat oder nested für requireAll), exactMatch, requireAll, freetext
+// ════════════════════════════════════════════════════
+const STATIONS = [
+
+// ──────────────────────────────────────────────
+// 1 – WM QUIZ: GASTGEBER
+// ──────────────────────────────────────────────
+{ title:"WM 2026 – Gastgeber", icon:"🌍", cat:"wm", catLabel:"WM-Wissen",
+  steps:[
+  { type:"mc",
+    q:"Die WM 2026 ist besonders – sie hat nicht einen, sondern mehrere Gastgeber. In welchen Ländern findet sie statt?",
+    opts:["USA, Brasilien, Argentinien","USA, Kanada, Mexiko","Spanien, Portugal, Marokko","Deutschland, Frankreich, England"],
+    correct:1,
+    hint:"Denk an Nordamerika – drei Länder grenzen dort aneinander.", pts:15 },
+  { type:"text",
+    q:"Wie viele Teams nehmen an der WM 2026 teil – erstmals in der WM-Geschichte?\n(Gib die Zahl ein)",
+    accept:["48"],
+    exactMatch:true,
+    hint:"Es ist eine runde Zahl – größer als 32, kleiner als 64.", pts:15 },
+  { type:"text",
+    q:"Recherchiere: In welcher Stadt findet das WM-Finale 2026 statt?\n(Suche bei Google: 'WM 2026 Finale Stadion')",
+    task:{ title:"Kurze Google-Suche", steps:["Suche bei Google: WM 2026 Finale Stadion","Gib den Namen der Stadt ein"] },
+    accept:["new york","new jersey","metlife","east rutherford","newark"],
+    requireAll:false, freetext:false,
+    hint:"Suche nach dem größten Stadion der WM 2026 – es liegt nahe einer sehr bekannten US-Stadt.", pts:20 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 2 – DATEIEN & ORDNER  → Buchstabe O
+// ──────────────────────────────────────────────
+{ title:"WM-Büro: Dateien ordnen", icon:"📁", cat:"file", catLabel:"Dateien & Ordner", letter:"O",
+  steps:[
+  { type:"mc",
+    q:"Das WM-Büro hat alle Dateien durcheinandergebracht.\nWelcher Dateiname ist korrekt und professionell?",
+    opts:["wm spielplan endversion FINAL neu2.docx","WM_Spielplan_2026.docx","Datei1.docx","SPIELPLAN!!!(1).docx"],
+    correct:1,
+    hint:"Stell dir vor du suchst die Datei in 6 Monaten – welcher Name hilft dir dabei?", pts:15 },
+  { type:"cb",
+    q:"Welche Regeln gelten für gute Dateinamen? (Alle richtigen ankreuzen!)",
+    items:[
+      { t:"Keine Leerzeichen – lieber Unterstrich _ oder Bindestrich - verwenden", ok:true },
+      { t:"'FINAL_final_NEU_v3' ist ein professioneller Name", ok:false },
+      { t:"Der Name soll den Inhalt der Datei beschreiben", ok:true },
+      { t:"Datum sinnvoll ergänzen: z.B. 2026-07-15", ok:true },
+      { t:"Sonderzeichen wie ? * / : darf man im Dateinamen verwenden", ok:false },
+    ],
+    hint:"Überleg: Was passiert wenn ein Dateiname ein Fragezeichen hat? Probier es aus!", pts:15 },
+  { type:"upload",
+    q:"Erstelle jetzt einen WM-Ordner auf deinem Laptop!",
+    task:{ title:"Aufgabe im Windows-Explorer",
+      steps:[
+        "Öffne den Windows-Explorer (Ordner-Symbol in der Taskleiste unten)",
+        "Gehe zu deinem <strong>Dokumente</strong>-Ordner",
+        "Erstelle einen neuen Ordner: Rechtsklick → Neu → Ordner → Name: <strong>WM_2026_DeinVorname</strong>",
+        "Mache einen Screenshot davon: Drücke <strong>Win + Shift + S</strong> → ziehe einen Rahmen um den Ordner",
+        "Drücke <strong>Win + Shift + S</strong> → Bereich auswählen → Bild wird automatisch in der Zwischenablage gespeichert",
+        "Lade das gespeicherte Bild hier hoch",
+      ],
+      note:"Nicht sicher wie Screenshot? Win + Shift + S drücken → Bereich auswählen." },
+    accept:["image"], pts:20 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 3 – WM QUIZ: REKORDE & GESCHICHTE
+// ──────────────────────────────────────────────
+{ title:"WM-Rekorde & Geschichte", icon:"🏆", cat:"wm", catLabel:"WM-Wissen",
+  steps:[
+  { type:"text",
+    q:"Welches Land hat die meisten WM-Titel gewonnen? (Tipp: 5 Titel insgesamt)\n(Land eintippen)",
+    accept:["brasilien","brazil","brasil"],
+    hint:"Das Land liegt in Südamerika – schau auf eine Weltkarte!", pts:15 },
+  { type:"mc",
+    q:"Bei welcher WM hat Österreich zuletzt mitgespielt?",
+    opts:["WM 1990 in Italien","WM 1998 in Frankreich","WM 2006 in Deutschland","WM 2010 in Südafrika"],
+    correct:1,
+    hint:"Es war gegen Ende des 20. Jahrhunderts – welche der Zahlen passt dazu?", pts:15 },
+  { type:"text",
+    q:"Recherchiere: Wer hat die WM 2022 gewonnen?\n(Suche bei Google: 'WM 2022 Gewinner')",
+    task:{ title:"Google-Suche", steps:["Suche: WM 2022 Gewinner","Gib das Land ein"] },
+    accept:["argentinien","argentina","argentinie"],
+    requireAll:false, freetext:false,
+    hint:"Recherchiere: Welches Land hat die WM 2022 gewonnen? Schau auf fifa.com.", pts:15 },
+  { type:"text",
+    q:"Wie viele Minuten dauert ein reguläres Fußballspiel (ohne Verlängerung)?\n(Zahl eintippen)",
+    accept:["90"],
+    exactMatch:true,
+    hint:"Ein Spiel hat zwei Hälften – wie viele Minuten hat jede Hälfte?", pts:10 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 4 – WORD DOKUMENT  → Buchstabe F
+// ──────────────────────────────────────────────
+{ title:"WM-Pressemitteilung in Word", icon:"📝", cat:"word", catLabel:"Textverarbeitung", letter:"F",
+  steps:[
+  { type:"mc",
+    q:"Du schreibst eine Pressemitteilung zur WM in Word.\nWelche Formatierung ist für eine Überschrift am besten?",
+    opts:["Schriftgröße 8, kursiv, bunte Farbe","Schriftgröße 18, fett – oder Formatvorlage 'Überschrift 1'","Gleich wie Fließtext, Größe 12","Alles in Großbuchstaben und unterstrichen"],
+    correct:1,
+    hint:"Schau in Word oben in der Menüleiste – dort findest du Schriftgröße und den fetten B-Button.", pts:10 },
+  { type:"mc",
+    q:"Was bewirkt das Tastenkürzel Strg + S in Word?",
+    opts:["Text suchen","Alles auswählen","Datei speichern","Rückgängig machen"],
+    correct:2,
+    hint:"Strg + ??? – der zweite Buchstabe ist der Anfangsbuchstabe von 'Speichern'.", pts:10 },
+  { type:"upload",
+    q:"Schreibe jetzt eine echte Pressemitteilung in Word!",
+    task:{ title:"Aufgabe in Microsoft Word",
+      steps:[
+        "Öffne <strong>Microsoft Word</strong> (Start-Menü → Word)",
+        "Schreibe oben die Überschrift: <strong>Österreich bei der WM 2026!</strong>",
+        "Mache die Überschrift <strong>fett</strong> (Text markieren → B drücken) und <strong>Schriftgröße 16</strong>",
+        "Schreibe darunter <strong>2 Sätze</strong> – z.B. wann und wo die WM stattfindet",
+        "Speichere: <strong>Datei → Speichern unter → Name: WM_DeinVorname.docx</strong>",
+        "Lade die Datei hier hoch",
+      ],
+      note:"Nicht sicher wo Speichern unter ist? Klicke oben auf 'Datei' – dann siehst du es." },
+    accept:["docx"], pts:25 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 5 – WM QUIZ: SPIELREGELN
+// ──────────────────────────────────────────────
+{ title:"Fußball-Regelkunde", icon:"⚽", cat:"wm", catLabel:"WM-Wissen",
+  steps:[
+  { type:"mc",
+    q:"Was bedeutet 'Abseits' im Fußball?",
+    opts:["Ein Tor zählt doppelt","Ein Spieler steht verboten nah am gegnerischen Tor","Der Ball ist im Aus","Ein Foul wurde begangen"],
+    correct:1,
+    hint:"Abseits hat mit der Position eines Spielers zu tun – zu weit vorne oder zu weit hinten?", pts:15 },
+  { type:"mc",
+    q:"Wie viele Spieler hat eine Fußballmannschaft auf dem Feld?",
+    opts:["9","10","11","12"],
+    correct:2,
+    hint:"Zähle auf einem Foto einer Fußballmannschaft die Spieler – oder denk an Torwart + Feldspieler.", pts:10 },
+  { type:"cb",
+    q:"Welche dieser Aussagen über Fußball-Regeln sind RICHTIG?",
+    items:[
+      { t:"Ein Spiel dauert 2 × 45 Minuten", ok:true },
+      { t:"Der Torwart darf überall auf dem Feld mit der Hand spielen", ok:false },
+      { t:"Bei einem Elfmeter steht der Ball 11 Meter vom Tor entfernt", ok:true },
+      { t:"Bei Gleichstand nach 90 Min. gibt es immer sofort Elfmeter", ok:false },
+      { t:"Eine Rote Karte bedeutet: der Spieler muss das Feld verlassen", ok:true },
+    ],
+    hint:"Lies jede Aussage einzeln durch – welche klingt komisch oder falsch?", pts:15 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 6 – INTERNET RECHERCHE  → Buchstabe F
+// ──────────────────────────────────────────────
+{ title:"WM-Recherche im Internet", icon:"🔍", cat:"net", catLabel:"Internetrecherche", letter:"F",
+  steps:[
+  { type:"mc",
+    q:"Du suchst offizielle WM-Infos. Welche Webseite ist die zuverlässigste Quelle?",
+    opts:["wm2026-gerüchte.blogspot.com","fifa.com – offizielle FIFA-Website","facebook.com/wmfans","wikipedia.org"],
+    correct:1,
+    hint:"Wer veranstaltet die WM? Die Webseite dieser Organisation ist die beste Quelle.", pts:10 },
+  { type:"text",
+    q:"Recherchiere: Wie heißt das Maskottchen der WM 2026?\n(Google: 'WM 2026 Maskottchen')",
+    task:{ title:"Google-Suche", steps:["Suche: WM 2026 Maskottchen","Gib den Namen ein"] },
+    accept:["atlético","atletico","atlético","teo","atl"],
+    requireAll:false, freetext:false,
+    hint:"Suche auf google.com nach: WM 2026 Maskottchen – das Bild hilft dir beim Namen.", pts:20 },
+  { type:"cb",
+    q:"Welche Suchbegriffe liefern bei Google bessere Ergebnisse?",
+    items:[
+      { t:"'WM 2026 Spielorte' – konkret und präzise", ok:true },
+      { t:"'wann war irgendwas mit fußball nochmal' – zu ungenau", ok:false },
+      { t:"Anführungszeichen für genaue Phrasen: \"WM 2026 Finale\"", ok:true },
+      { t:"'FIFA Weltmeisterschaft 2026 Gruppenphase Termine'", ok:true },
+      { t:"Immer nur ein einzelnes Wort eingeben ist am besten", ok:false },
+    ],
+    hint:"Stell dir vor du suchst ein Buch in einer Bibliothek – hilft ein einzelnes Wort oder mehrere?", pts:15 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 7 – WM QUIZ: STARS & TEAMS
+// ──────────────────────────────────────────────
+{ title:"WM-Stars & Nationalteams", icon:"⭐", cat:"wm", catLabel:"WM-Wissen",
+  steps:[
+  { type:"mc",
+    q:"Welcher Spieler hat bei Weltmeisterschaften die meisten Tore erzielt (Stand 2022)?",
+    opts:["Cristiano Ronaldo","Lionel Messi","Miroslav Klose","Pelé"],
+    correct:2,
+    hint:"Es ist kein aktueller Spieler – er hat für Deutschland gespielt und viele WM-Tore gemacht.", pts:15 },
+  { type:"mc",
+    q:"In welcher Gruppe ist Österreich für die WM-Qualifikation zuständig – über welchen Verband läuft das?",
+    opts:["CAF (Afrika)","CONMEBOL (Südamerika)","UEFA (Europa)","AFC (Asien)"],
+    correct:2,
+    hint:"Schau auf eine Europakarte – welchem Kontinent gehört Österreich an?", pts:10 },
+  { type:"text",
+    q:"Recherchiere: Wie viele Tore hat Cristiano Ronaldo in seiner Karriere für Portugal erzielt? (Stand 2024 ca.)\n(Google: 'Ronaldo Tore Portugal Nationalteam')",
+    task:{ title:"Google-Suche", steps:["Suche: Ronaldo Tore Portugal Nationalteam 2024","Gib die ungefähre Zahl ein (runden auf Zehnerstelle ist ok)"] },
+    accept:["128","129","130","131","132","133","134","135"],
+    requireAll:false, freetext:false,
+    hint:"Suche auf Google: Ronaldo Tore Portugal Nationalmannschaft – er ist Rekordtorschütze.", pts:20 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 8 – PASSWÖRTER & SICHERHEIT  → Buchstabe S
+// ──────────────────────────────────────────────
+{ title:"WM-Server absichern", icon:"🔒", cat:"sec", catLabel:"Sicherheit", letter:"S",
+  steps:[
+  { type:"mc",
+    q:"Du musst den WM-Datenbank-Server absichern. Welches Passwort ist am sichersten?",
+    opts:["passwort123","WM2026!","Mia_Kickt_Fussball#99","12345678"],
+    correct:2,
+    hint:"Welches der vier Passwörter ist am längsten und hat Sonderzeichen wie # oder _?", pts:15 },
+  { type:"cb",
+    q:"Welche Regeln gelten für sichere Passwörter? (Alle richtigen ankreuzen!)",
+    items:[
+      { t:"Mindestens 12 Zeichen lang", ok:true },
+      { t:"Für jede Website dasselbe Passwort verwenden – einfacher zu merken", ok:false },
+      { t:"Groß- und Kleinbuchstaben mischen", ok:true },
+      { t:"Zahlen und Sonderzeichen einbauen (!@#$%&*)", ok:true },
+      { t:"Passwörter auf einem Zettel neben dem Computer aufschreiben", ok:false },
+    ],
+    hint:"Überleg: Was passiert wenn jemand dein Passwort sieht, das du für ALLES verwendest?", pts:15 },
+  { type:"upload",
+    q:"Teste ein Passwort auf einer echten Sicherheits-Website!",
+    task:{ title:"Aufgabe im Browser",
+      steps:[
+        "Öffne im Browser: <strong>security.org/how-secure-is-my-password</strong>",
+        "Tippe das Passwort <strong>WM_Finale_2026!!</strong> ein – schau wie lange es zum Knacken braucht",
+        "Drücke <strong>Win + Shift + S</strong> → ziehe einen Rahmen um das Ergebnis → Bild speichern",
+        "Speichere als <strong>Passwort_DeinVorname.png</strong> und lade hoch",
+      ],
+      note:"Gib dort nie dein echtes Passwort ein! Verwende nur das Beispiel-Passwort." },
+    accept:["image"], pts:20 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 9 – WM QUIZ: STADIEN & ZAHLEN
+// ──────────────────────────────────────────────
+{ title:"WM-Stadien & Zahlen", icon:"🏟️", cat:"wm", catLabel:"WM-Wissen",
+  steps:[
+  { type:"mc",
+    q:"Ein Fußballstadion hat 60.000 Plätze. 3/4 davon sind besetzt.\nWie viele Fans sitzen im Stadion?",
+    opts:["20.000","30.000","45.000","50.000"],
+    correct:2,
+    hint:"3/4 bedeutet: teile durch 4, dann mal 3. Rechne Schritt für Schritt.", pts:15 },
+  { type:"mc",
+    q:"Wie viele Spiele gibt es insgesamt bei einer WM mit 48 Teams in der Gruppenphase,\nwenn 4 Gruppen à 4 Teams spielen und je 2 Teams weiterkommen?",
+    opts:["48 Spiele","72 Spiele","104 Spiele","6 Spiele"],
+    correct:1,
+    hint:"Jedes Team spielt gegen jedes andere Team genau einmal – zähl die Paarungen.", pts:15 },
+  { type:"text",
+    q:"Recherchiere: Wie viele Stadien werden bei der WM 2026 genutzt?\n(Google: 'WM 2026 Stadien Anzahl')",
+    task:{ title:"Google-Suche", steps:["Suche: WM 2026 Stadien wie viele","Gib die Zahl ein"] },
+    accept:["16"],
+    exactMatch:true,
+    hint:"Suche auf Google: WM 2026 Stadien – die Zahl findest du schnell auf der FIFA-Seite.", pts:15 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 10 – FAKE NEWS ERKENNEN  → Buchstabe I
+// ──────────────────────────────────────────────
+{ title:"Fake News im WM-Fieber", icon:"🕵️", cat:"net", catLabel:"Internetrecherche", letter:"I",
+  steps:[
+  { type:"mc",
+    q:"Du siehst diese Schlagzeile auf Instagram:\n'WM 2026 ABGESAGT!! FIFA PLEITE!! 50.000 Quellen bestätigen!! JETZT TEILEN!!'\n\nWas machst du?",
+    opts:["Sofort teilen – das ist wichtig!","Erst auf seriösen Seiten nachprüfen bevor ich es teile","Den Link öffnen und Daten eingeben","Meinen Freunden sofort per WhatsApp schicken"],
+    correct:1,
+    hint:"Würdest du einem Gerücht in der Schule glauben, ohne es zu überprüfen?", pts:15 },
+  { type:"cb",
+    q:"Welche Merkmale deuten auf Fake News hin? (Alle richtigen ankreuzen!)",
+    items:[
+      { t:"Reißerischer Titel mit GROSSBUCHSTABEN und !!!!", ok:true },
+      { t:"Unbekannte Webseite (z.B. supergeheim-news.xyz)", ok:true },
+      { t:"'Teile das sofort!' oder 'Das wird versteckt!'", ok:true },
+      { t:"Kein Datum, kein Autor angegeben", ok:true },
+      { t:"Artikel ist auch auf orf.at und fifa.com zu finden", ok:false },
+    ],
+    hint:"Welche dieser Punkte klingen nach Panik und Druck? Die sind meist verdächtig.", pts:15 },
+  { type:"text",
+    q:"Faktencheck: Suche bei Google nach \'WM 2026 abgesagt\'.\n\nNenne den Namen einer seriösen Quelle die zeigt, dass die WM stattfindet. (z.B.: orf.at)",
+    task:{ title:"Faktencheck mit Quellenangabe", steps:[
+      "Suche bei Google: WM 2026 abgesagt",
+      "Schaue welche seriösen Nachrichtenseiten darüber berichten",
+      "Gib den Namen einer seriösen Seite ein (z.B. orf.at, fifa.com)"
+    ]},
+    accept:["orf","fifa","bbc","sport","kicker","skysport","eurosport","spiegel","standard","kurier","krone"],
+    freetext:true,
+    hint:"Seriöse Quellen sind bekannte Nachrichten- oder Sport-Websites – keine Instagram oder TikTok.", pts:20 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 11 – WM QUIZ: TAKTIK & POSITIONEN
+// ──────────────────────────────────────────────
+{ title:"Taktik & Positionen", icon:"🎯", cat:"wm", catLabel:"WM-Wissen",
+  steps:[
+  { type:"text",
+    q:"Österreich spielt gegen Deutschland. Nach 90 Minuten steht es 1:1.\nIm Elfmeterschießen schießen 5 Spieler pro Team.\n\nÖsterreich trifft: 3 von 5\nDeutschland trifft: 3 von 5 → es geht weiter!\nJetzt schießt der 6. Spieler: Österreich trifft, Deutschland verschießt.\n\nWer gewinnt – und wie lautet das Elfmeter-Ergebnis? (z.B.: Österreich 4:3)",
+    accept:["österreich 4:3","oesterreich 4:3","österreich","oesterreich","4:3"],
+    hint:"Beim Sudden Death gewinnt das Team, das trifft während das andere verschießt.", pts:20 },
+  { type:"mc",
+    q:"Was bedeutet die Aufstellung '4-3-3' im Fußball?",
+    opts:[
+      "4 Verteidiger, 3 Mittelfeldspieler, 3 Stürmer",
+      "4 Stürmer, 3 Abwehr, 3 Tor",
+      "4 Pässe, 3 Schüsse, 3 Tore",
+      "4 gelbe Karten, 3 rote Karten, 3 Ecken"
+    ],
+    correct:0,
+    hint:"Die Zahlen beschreiben die Reihen auf dem Spielfeld – von der eigenen Abwehr bis zum Angriff.", pts:15 },
+  { type:"mc",
+    q:"Was ist ein 'Hattrick' im Fußball?",
+    opts:[
+      "Drei Pässe hintereinander","Drei Tore eines Spielers in einem Spiel","Ein besonderer Freistoß","Drei Gelbe Karten"],
+    correct:1,
+    hint:"'Hat-trick' kommt aus dem Cricket. Was könnte 'drei Tore' mit einem Hut zu tun haben?", pts:10 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 12 – DATEIFORMATE & PDF  → Buchstabe D
+// ──────────────────────────────────────────────
+{ title:"Das richtige Dateiformat", icon:"💾", cat:"file", catLabel:"Dateien & Ordner", letter:"D",
+  steps:[
+  { type:"mc",
+    q:"Der WM-Spielplan soll an alle 32 Teams geschickt werden\nund darf nicht verändert werden. Welches Format wählst du?",
+    opts:["Spielplan.docx – Word","Spielplan.pdf – PDF","Spielplan.txt – Nur Text","Spielplan.xlsx – Excel"],
+    correct:1,
+    hint:"Welches Format kennst du, das du nicht einfach in Word öffnen und verändern kannst?", pts:15 },
+  { type:"cb",
+    q:"Verbinde Format mit Verwendung – welche Aussagen sind RICHTIG?",
+    items:[
+      { t:".docx → Word-Dokument zum Bearbeiten", ok:true },
+      { t:".xlsx → Excel-Tabelle für Zahlen und Formeln", ok:true },
+      { t:".mp4 → Videodatei", ok:true },
+      { t:".pdf → am einfachsten zu bearbeiten", ok:false },
+      { t:".jpg / .png → Bilddateien", ok:true },
+    ],
+    hint:"Lies die Aussagen genau – eine davon sagt etwas Falsches über PDF.", pts:15 },
+  { type:"upload",
+    q:"Speichere deine Pressemitteilung jetzt als PDF!",
+    task:{ title:"Word → PDF exportieren",
+      steps:[
+        "Öffne dein Word-Dokument aus Station 4",
+        "Klicke auf <strong>Datei → Speichern unter</strong>",
+        "Beim Dateityp wähle: <strong>PDF (*.pdf)</strong>",
+        "Klicke auf <strong>Speichern</strong>",
+        "Lade die PDF-Datei hier hoch",
+      ],
+      note:"Nicht sicher? Klicke in Word auf 'Datei' und schau welche Optionen erscheinen." },
+    accept:["pdf"], pts:20 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 13 – WM QUIZ: WM-GESCHICHTE
+// ──────────────────────────────────────────────
+{ title:"WM-Geschichte", icon:"📜", cat:"wm", catLabel:"WM-Wissen",
+  steps:[
+  { type:"text",
+    q:"In welchem Jahr fand die allererste Fußball-Weltmeisterschaft statt?\n(Jahreszahl eintippen)",
+    accept:["1930"],
+    exactMatch:true,
+    hint:"Die erste WM war vor dem 2. Weltkrieg – irgendwann zwischen 1920 und 1940.", pts:15 },
+  { type:"text",
+    q:"In welchem Jahr hat Deutschland zuletzt die WM gewonnen?\n(Jahreszahl eintippen)",
+    accept:["2014"],
+    exactMatch:true,
+    hint:"Es war die WM in Brasilien – in welchem Jahr hat Deutschland dort gewonnen?", pts:15 },
+  { type:"text",
+    q:"Recherchiere: Wer wurde bei der WM 2022 Torschützenkönig?\n(Google: 'WM 2022 Torschützenkönig')",
+    task:{ title:"Google-Suche", steps:["Suche: WM 2022 Torschützenkönig","Gib den Spielernamen ein"] },
+    accept:["mbappe","mbappé","kylian","kylian mbappe"],
+    requireAll:false, freetext:false,
+    hint:"Suche auf Google: WM 2022 Torschützenkönig – wer hat die meisten Tore geschossen?", pts:20 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 14 – EXCEL & TABELLEN  → Buchstabe E
+// ──────────────────────────────────────────────
+{ title:"WM-Tabelle in Excel", icon:"📊", cat:"word", catLabel:"Textverarbeitung", letter:"E",
+  steps:[
+  { type:"mc",
+    q:"Welche Formel berechnet in Excel die Summe der Zellen B2 bis B6?",
+    opts:["=PLUS(B2,B6)","=SUMME(B2:B6)","=B2+B6","=RECHNEN(B2:B6)"],
+    correct:1,
+    hint:"In Excel beginnen alle Formeln mit = . Welche Option sieht aus wie eine Rechenformel?", pts:15 },
+  { type:"mc",
+    q:"In der WM-Tabelle bekommt jedes Team pro Sieg 3 Punkte, pro Remis 1 Punkt.\nAustria hat 2 Siege und 1 Remis. Welche Excel-Formel berechnet die Punkte?",
+    opts:["=B2+C2","=B2*3+C2*1","=SUMME(B2:C2)","=B2-C2"],
+    correct:1,
+    hint:"In Excel bedeutet * multiplizieren. Welche Formel rechnet Siege mal 3 plus Remis mal 1?", pts:15 },
+  { type:"upload",
+    q:"Erstelle eine WM-Torschützentabelle in Excel!",
+    task:{ title:"Aufgabe in Microsoft Excel",
+      steps:[
+        "Öffne <strong>Microsoft Excel</strong>",
+        "Erstelle diese Tabelle (3 Spalten, 3 Zeilen + Überschrift):",
+        "<strong>Spalte A: Spieler | Spalte B: Tore | Spalte C: Spiele</strong>",
+        "Trage 3 Spieler ein und erfinde Zahlen (z.B. Messi | 6 | 4)",
+        "Füge darunter eine <strong>Summen-Zeile</strong> hinzu: Schreibe in C5 die Formel <strong>=SUMME(B2:B4)</strong> um alle Tore zu addieren",
+        "Speichere als <strong>Tore_DeinVorname.xlsx</strong> und lade hoch",
+      ],
+      note:"Die Formel =SUMME(B2:B4) addiert alle Zahlen von B2 bis B4 automatisch!" },
+    accept:["xlsx"], pts:25 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 15 – WM QUIZ: ÖSTERREICH BEI DER WM
+// ──────────────────────────────────────────────
+{ title:"Österreich bei der WM", icon:"🇦🇹", cat:"wm", catLabel:"WM-Wissen",
+  steps:[
+  { type:"text",
+    q:"Welchen Platz hat Österreich bei seiner bisher besten WM-Teilnahme erreicht?\n(Zahl eintippen, z.B.: 1 für Weltmeister)",
+    accept:["dritter platz","3. platz","platz 3","dritter","dritten","dritte","3."],
+    freetext:true,
+    hint:"Es war in den 1950er Jahren – Österreich hat damals sehr gut abgeschnitten.", pts:15 },
+  { type:"text",
+    q:"Recherchiere: Wann hat sich Österreich zuletzt für eine Fußball-WM qualifiziert?\n(Google: 'Österreich WM-Qualifikation letzte WM')",
+    task:{ title:"Google-Suche", steps:["Suche: Österreich WM Qualifikation letzte","Gib das Jahr der WM ein"] },
+    accept:["1998","frankreich","france 98","france98"],
+    requireAll:false, freetext:false,
+    hint:"Suche: 'Österreich WM-Qualifikation' – es war vor der Jahrtausendwende.", pts:20 },
+  { type:"mc",
+    q:"Wie viele Österreicher spielen derzeit in der deutschen Bundesliga? (ungefähr, Stand 2024)",
+    opts:["0–2","5–8","15–25","Über 50"],
+    correct:2,
+    hint:"Denk an bekannte österreichische Spieler wie Alaba, Arnautovic – wie viele kennst du allein?", pts:10 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 16 – DATENSCHUTZ & SICHERHEIT  → Buchstabe (kein – Bonusstation)
+// ──────────────────────────────────────────────
+{ title:"WM-Datenschutz & Privatsphäre", icon:"🛡️", cat:"sec", catLabel:"Sicherheit",
+  steps:[
+  { type:"mc",
+    q:"Du bekommst eine E-Mail: 'Herzlichen Glückwunsch! Du hast 2 WM-Tickets gewonnen!\nKlicke hier und gib Name, Adresse und Kreditkartennummer ein.'\n\nWas tust du?",
+    opts:["Sofort klicken – Gratis-Tickets!","Daten eingeben, aber nur Name und Adresse","Niemals klicken – das ist Phishing!","Den Link öffnen und nachschauen"],
+    correct:2,
+    hint:"Hast du an einem Gewinnspiel teilgenommen? Wenn nein – woher weiß die E-Mail von dir?", pts:20 },
+  { type:"cb",
+    q:"Welche Infos sollte man NICHT öffentlich in sozialen Medien posten?",
+    items:[
+      { t:"Genaue Heimatadresse", ok:true },
+      { t:"Lieblingsmannschaft bei der WM", ok:false },
+      { t:"Wann du im Urlaub bist (Einbrecher-Info!)", ok:true },
+      { t:"Deine Handynummer", ok:true },
+      { t:"Fotos die zeigen wo du zur Schule gehst", ok:true },
+    ],
+    hint:"Überleg: Welche Info könnten Fremde nutzen um zu wissen wann du nicht zuhause bist?", pts:15 },
+  { type:"mc",
+    q:"Was bedeutet das Schloss-Symbol 🔒 und HTTPS in der Browser-Adressleiste?",
+    opts:[
+      "Die Seite ist besonders bunt gestaltet",
+      "Die Verbindung ist sicher und verschlüsselt",
+      "Die Seite ist kostenlos",
+      "Der Computer ist gesperrt"
+    ],
+    correct:1,
+    hint:"Was bedeutet das Wort 'Secure' auf Englisch? Das S in HTTPS steht dafür.", pts:15 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 17 – WM QUIZ: FINALRUNDE
+// ──────────────────────────────────────────────
+{ title:"WM-Finalrunden-Wissen", icon:"🥇", cat:"wm", catLabel:"WM-Wissen",
+  steps:[
+  { type:"mc",
+    q:"Was passiert wenn ein K.o.-Spiel nach 90 Minuten unentschieden steht?",
+    opts:[
+      "Das Spiel endet sofort Unentschieden",
+      "Es gibt Verlängerung (2×15 Min), dann evtl. Elfmeter",
+      "Der Schiedsrichter entscheidet",
+      "Es gibt sofort Elfmeter"
+    ],
+    correct:1,
+    hint:"Nach 90 Minuten muss ein Sieger her – es geht also weiter. Aber wie?", pts:15 },
+  { type:"text",
+    q:"Beim Elfmeterschießen: Team A trifft 4 von 5, Team B trifft 3 von 5.\nWer gewinnt? (Team A oder Team B eintippen)",
+    accept:["team a","a","team a gewinnt"],
+    hint:"Vergleiche die zwei Zahlen – welches Team hat mehr Elfmeter verwandelt?", pts:10 },
+  { type:"mc",
+    q:"Wie heißt die Trophäe die der WM-Sieger bekommt?",
+    opts:["Goldener Schuh","Champions League Trophy","FIFA WM-Pokal","Europa League Pokal"],
+    correct:2,
+    hint:"Der Name der Trophäe verrät schon wer sie vergibt und worum es geht.", pts:10 },
+  ]},
+
+// ──────────────────────────────────────────────
+// 18 – GROSSES FINALE (alle Themen)
+// ──────────────────────────────────────────────
+{ title:"Das große WM-Finale!", icon:"🏆", cat:"dgb", catLabel:"Abschluss",
+  steps:[
+  { type:"cb",
+    q:"Was hast du in dieser Digital-Rallye gelernt? (Alles Zutreffende ankreuzen!)",
+    items:[
+      { t:"Gute Dateinamen: kein Leerzeichen, beschreibend, kein 'final_neu'", ok:true },
+      { t:"Starke Passwörter: lang + Groß/Klein + Zahlen + Sonderzeichen", ok:true },
+      { t:"Im Internet ist alles kostenlos und darf verwendet werden", ok:false },
+      { t:"Fake News erkenne ich an Quelle, Stil und fehlenden Infos", ok:true },
+      { t:"PDF ist gut wenn andere das Dokument nicht verändern sollen", ok:true },
+      { t:"Meine persönlichen Daten darf ich immer öffentlich posten", ok:false },
+    ],
+    hint:"Lies jede Aussage einzeln – welche klingen übertrieben oder falsch?", pts:20 },
+  { type:"mc",
+    q:"Letzte WM-Frage: Welcher Spieler gewann die WM 2022 als Kapitän seines Teams?",
+    opts:["Kylian Mbappé (Frankreich)","Lionel Messi (Argentinien)","Neymar (Brasilien)","Harry Kane (England)"],
+    correct:1,
+    hint:"Er ist Argentinier und gilt für viele als bester Spieler aller Zeiten.", pts:15 },
+  { type:"upload",
+    q:"Schreibe dir selbst eine WM-Urkunde in Word!",
+    task:{ title:"Urkunde in Microsoft Word",
+      steps:[
+        "Öffne ein neues <strong>Word-Dokument</strong>",
+        "Schreibe oben groß und zentriert: <strong>URKUNDE</strong> (Schriftgröße 28, fett)",
+        "Darunter deinen Namen (Schriftgröße 18)",
+        "Dann: <strong>für die erfolgreiche Teilnahme an der WM Digital-Rallye 2026!</strong>",
+        "Füge das heutige Datum ein",
+        "Speichere als <strong>Urkunde_DeinVorname.docx</strong> und lade hoch",
+      ],
+      note:"Zentrieren: Text markieren → oben im Menü auf das Zentrieren-Symbol (≡ mit Strichen mittig) klicken." },
+    accept:["docx"], pts:25 },
+  ]},
+
+]; // end STATIONS
+
+// ════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════
+let playerName = "";
+let curStation = 0;
+let score = 0;
+let hintsUsed = 0;
+
+// Per-station state: stationState[i] = { curStep, stepDone:{}, upload:{} }
+let stationState = [];
+let stationDone = []; // bool per station
+
+function initState() {
+  stationState = STATIONS.map(() => ({ curStep:0, stepDone:{}, upload:{} }));
+  stationDone = STATIONS.map(() => false);
+  score = 0; hintsUsed = 0; curStation = 0;
+}
+
+// ════════════════════════════════════════════════════
+// START
+// ════════════════════════════════════════════════════
+function startGame() {
+  playerName = (document.getElementById("pname").value || "").trim() || "Spieler";
+  initState();
+  showScreen("s-game");
+  buildLetterBoxes();
+  buildNavDots();
+  goToStation(0);
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+// ════════════════════════════════════════════════════
+// LETTER BOXES
+// ════════════════════════════════════════════════════
+function buildLetterBoxes() {
+  const w = document.getElementById("lboxes");
+  w.innerHTML = "";
+  SOLUTION.split("").forEach((c, i) => {
+    const b = document.createElement("div");
+    b.className = "lb empty"; b.id = "lb" + i;
+    b.innerHTML = `<span class="lc">${c}</span><span class="li">${i+1}</span>`;
+    w.appendChild(b);
+  });
+}
+
+function revealLetter(stationIdx) {
+  const pos = LETTER_STATIONS.indexOf(stationIdx);
+  if (pos < 0) return;
+  const box = document.getElementById("lb" + pos);
+  if (box) { box.classList.remove("empty"); box.classList.add("lit"); }
+}
+
+// ════════════════════════════════════════════════════
+// NAV DOTS
+// ════════════════════════════════════════════════════
+function buildNavDots() {
+  const w = document.getElementById("nav-dots");
+  w.innerHTML = "";
+  STATIONS.forEach((s, i) => {
+    const d = document.createElement("div");
+    d.className = "ndot"; d.id = "ndot" + i; d.textContent = i + 1;
+    d.title = s.title;
+    d.onclick = () => goToStation(i);
+    w.appendChild(d);
+  });
+  updateNavDots();
+}
+
+function updateNavDots() {
+  STATIONS.forEach((_, i) => {
+    const d = document.getElementById("ndot" + i);
+    if (!d) return;
+    d.className = "ndot" +
+      (stationDone[i] ? " done" : "") +
+      (i === curStation ? " cur" : "");
+  });
+}
+
+// ════════════════════════════════════════════════════
+// TOP BAR
+// ════════════════════════════════════════════════════
+function updateTopBar() {
+  const doneCount = stationDone.filter(Boolean).length;
+  const pct = Math.round(doneCount / STATIONS.length * 100);
+  document.getElementById("pfill").style.width = pct + "%";
+  document.getElementById("plbl").textContent = "Station " + (curStation + 1) + " von " + STATIONS.length;
+  document.getElementById("done-lbl").textContent = doneCount + " von " + STATIONS.length + " erledigt";
+  document.getElementById("scorenum").textContent = score;
+}
+
+// ════════════════════════════════════════════════════
+// RENDER STATION
+// ════════════════════════════════════════════════════
+function goToStation(idx) {
+  curStation = idx;
+  updateNavDots();
+  updateTopBar();
+  renderStation();
+}
+
+function renderStation() {
+  const s = STATIONS[curStation];
+  const st = stationState[curStation];
+  const letterIdx = LETTER_STATIONS.indexOf(curStation);
+  const letterBadge = letterIdx >= 0
+    ? `<div class="lw-badge">🔑 Buchstabe <strong>${SOLUTION[letterIdx]}</strong></div>` : "";
+
+  const catColors = { wm:"#fff3cd", file:"#f2eeff", word:var_orangep(), net:var_bluep(), sec:var_redp(), dgb:var_gp() };
+  function var_orangep(){ return "#fff0e6"; } function var_bluep(){ return "#e8eef9"; }
+  function var_redp(){ return "#fdecea"; } function var_gp(){ return "#e6f7ec"; }
+
+  let html = `<div class="sc" id="sc">
+    <div class="sc-head">
+      <div class="sc-icon" style="background:${catColors[s.cat]||'#f0f0f0'}">${s.icon}</div>
+      <div class="sc-meta">
+        <div class="sm-top">Station ${curStation+1} von ${STATIONS.length}</div>
+        <div class="sm-title">${s.title}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+        <span class="cat-badge c-${s.cat}">${s.catLabel}</span>
+        ${letterBadge}
+      </div>
+    </div>
+    <div class="step-prog" id="step-prog"></div>
+    <div class="sb" id="sb"></div>
+  </div>`;
+
+  document.getElementById("station-area").innerHTML = html;
+  buildStepProgress();
+  renderStep();
+}
+
+function buildStepProgress() {
+  const s = STATIONS[curStation];
+  const st = stationState[curStation];
+  const wrap = document.getElementById("step-prog");
+  if (!wrap) return;
+  wrap.innerHTML = s.steps.map((_, i) => {
+    const cls = i < st.curStep ? "done" : i === st.curStep ? "cur" : "";
+    return `<div class="sp ${cls}" id="sp${i}"></div>`;
+  }).join("");
+}
+
+function updateStepProgress() {
+  const s = STATIONS[curStation];
+  const st = stationState[curStation];
+  s.steps.forEach((_, i) => {
+    const d = document.getElementById("sp" + i);
+    if (!d) return;
+    d.className = "sp " + (i < st.curStep ? "done" : i === st.curStep ? "cur" : "");
+  });
+}
+
+// ════════════════════════════════════════════════════
+// RENDER STEP
+// ════════════════════════════════════════════════════
+function renderStep() {
+  const s = STATIONS[curStation];
+  const st = stationState[curStation];
+  st.stepLocked = false; // always unlock when rendering fresh
+
+  if (st.curStep >= s.steps.length) {
+    completeStation();
+    return;
+  }
+
+  updateStepProgress();
+  const step = s.steps[st.curStep];
+  const sb = document.getElementById("sb");
+  if (!sb) return;
+
+  const stepNum = `<span class="step-badge" style="background:#eee;color:#555">Aufgabe ${st.curStep+1} von ${s.steps.length}</span>`;
+  let html = stepNum;
+  html += `<div class="step-q">${step.q.replace(/\n/g, "<br>")}</div>`;
+
+  // task box
+  if (step.task) {
+    html += `<div class="task-box">
+      <div class="tb-title">💻 ${step.task.title}</div>
+      <ol>${step.task.steps.map(x => `<li>${x}</li>`).join("")}</ol>
+      ${step.task.note ? `<div class="tb-note">💡 ${step.task.note}</div>` : ""}
+    </div>`;
+  }
+
+  html += `<div class="hint-box" id="hbox">${step.hint}</div>`;
+
+  if (step.type === "mc")     html += buildMC(step);
+  else if (step.type === "cb") html += buildCB(step);
+  else if (step.type === "text") html += buildText(step);
+  else if (step.type === "upload") html += buildUpload(step);
+
+  html += `<div class="fb" id="fb"></div>`;
+  html += `<div class="step-actions">
+    <button class="btn-skip" onclick="showHint()">💡 Tipp (−40% Punkte)</button>
+    <button class="btn-skip" onclick="skipStep()">⏭ Überspringen</button>
+  </div>`;
+
+  sb.innerHTML = html;
+
+  // restore uploaded file state if returning to step
+  const uploadState = st.upload[st.curStep];
+  if (uploadState && step.type === "upload") {
+    // re-show confirm wrap if pending
+  }
+
+  const inp = document.getElementById("txt-inp");
+  if (inp) setTimeout(() => inp.focus(), 80);
+}
+
+// ════════════════════════════════════════════════════
+// MC
+// ════════════════════════════════════════════════════
+function buildMC(step) {
+  return `<div class="mc-grid">${step.opts.map((o, i) =>
+    `<button class="mc-opt" id="mc${i}" onclick="checkMC(${i})">${o}</button>`
+  ).join("")}</div>`;
+}
+
+function checkMC(chosen) {
+  const step = STATIONS[curStation].steps[stationState[curStation].curStep];
+  if (stationState[curStation].stepDone[stationState[curStation].curStep]) return;
+  document.querySelectorAll(".mc-opt").forEach(b => b.disabled = true);
+  const ok = chosen === step.correct;
+  document.getElementById("mc" + chosen).classList.add(ok ? "mc-ok" : "mc-err");
+  if (!ok) document.getElementById("mc" + step.correct).classList.add("mc-ok");
+  finishStep(ok, step.pts);
+}
+
+// ════════════════════════════════════════════════════
+// CB
+// ════════════════════════════════════════════════════
+function buildCB(step) {
+  const rows = step.items.map((it, i) =>
+    `<label class="cb-row" id="cbr${i}">
+      <input type="checkbox" id="cb${i}"/>
+      <span>${it.t}</span>
+    </label>`
+  ).join("");
+  return `<div class="cb-list">${rows}</div>
+    <button class="btn btn-g btn-sm" onclick="checkCB()">Antwort prüfen →</button>`;
+}
+
+function checkCB() {
+  const st = stationState[curStation];
+  const step = STATIONS[curStation].steps[st.curStep];
+  if (st.stepDone[st.curStep]) return;
+  let allOk = true;
+  step.items.forEach((it, i) => {
+    const cb = document.getElementById("cb" + i);
+    const row = document.getElementById("cbr" + i);
+    if (!cb || !row) return;
+    cb.disabled = true;
+    if (cb.checked === it.ok) row.classList.add("cb-ok");
+    else { row.classList.add("cb-err"); allOk = false; }
+  });
+  finishStep(allOk, step.pts);
+}
+
+// ════════════════════════════════════════════════════
+// TEXT
+// ════════════════════════════════════════════════════
+function buildText(step) {
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+    <input type="text" id="txt-inp" placeholder="Deine Antwort …" autocomplete="off"
+      onkeydown="if(event.key==='Enter')checkText()" style="flex:1;min-width:160px"/>
+    <button class="btn btn-g btn-sm" onclick="checkText()">Prüfen →</button>
+  </div>`;
+}
+
+function checkText() {
+  const st = stationState[curStation];
+  const step = STATIONS[curStation].steps[st.curStep];
+  if (st.stepDone[st.curStep]) return;
+  const inp = document.getElementById("txt-inp");
+  if (!inp) return;
+  const val = inp.value.trim().toLowerCase();
+  if (!val) { showFb(false, "Bitte erst etwas eingeben!"); return; }
+
+  let ok = false;
+
+  if (step.requireAll && Array.isArray(step.accept[0])) {
+    // nested array: every group needs one match
+    const missing = step.accept
+      .filter(group => !group.some(a => val.includes(a.toLowerCase())))
+      .map(group => group[0]);
+    if (missing.length > 0) {
+      inp.classList.add("inp-err");
+      showFb(false, "Nicht vollständig! Noch fehlend: <strong>" + missing.join(", ") + "</strong>");
+      setTimeout(() => { inp.classList.remove("inp-err"); }, 1600);
+      return;
+    }
+    ok = true;
+  } else if (step.exactMatch) {
+    ok = step.accept.some(a => val === a.toLowerCase());
+  } else if (step.freetext) {
+    ok = step.accept.some(a => val.includes(a.toLowerCase()));
+  } else {
+    ok = step.accept.some(a => val.includes(a.toLowerCase()));
+  }
+
+  if (ok) {
+    inp.classList.add("inp-ok");
+    finishStep(true, step.pts);
+  } else {
+    inp.classList.add("inp-err");
+    showFb(false, "Noch nicht ganz – schau nochmal nach oder nutze den Tipp!");
+    setTimeout(() => { inp.classList.remove("inp-err"); inp.value = ""; inp.focus(); }, 1500);
+  }
+}
+
+// ════════════════════════════════════════════════════
+// UPLOAD
+// ════════════════════════════════════════════════════
+function buildUpload(step) {
+  const fmt = step.accept[0];
+  const acceptAttr = fmt === "image" ? "accept='image/*'" : `accept='.${fmt}'`;
+  const fmtLabel = fmt === "image" ? "Screenshot (PNG/JPG)" :
+    fmt === "docx" ? "Word-Dokument (.docx)" :
+    fmt === "pdf" ? "PDF-Datei (.pdf)" :
+    fmt === "xlsx" ? "Excel (.xlsx)" : "Datei";
+
+  return `<div class="upload-warn">
+    ⚠️ Dateiname muss deinen Vornamen enthalten! Z.B.: <em>Screenshot_${playerName}.png</em>
+  </div>
+  <div class="upload-area">
+    <input type="file" ${acceptAttr} onchange="handleUpload(this)" id="file-inp"/>
+    <div class="ua-icon">📎</div>
+    <div class="ua-text">Klicke hier um eine Datei auszuwählen</div>
+    <div class="ua-sub">${fmtLabel}</div>
+  </div>
+  <div class="confirm-wrap" id="confirm-wrap">
+    <div class="confirm-title">Ist das die richtige Datei?</div>
+    <div class="confirm-preview" id="confirm-preview"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-g btn-sm" onclick="confirmUpload()">✅ Ja, das stimmt</button>
+      <button class="btn btn-gray btn-sm" onclick="rejectUpload()">❌ Andere Datei wählen</button>
+    </div>
+  </div>
+  <div class="fb" id="upload-fb"></div>`;
+}
+
+function handleUpload(inp) {
+  const file = inp.files[0];
+  if (!file) return;
+  const st = stationState[curStation];
+  const step = STATIONS[curStation].steps[st.curStep];
+  const fmt = step.accept[0];
+  const name = file.name.toLowerCase();
+  const firstName = playerName.toLowerCase().trim();
+
+  // format check
+  const fmtOk = fmt === "image" ? /\.(png|jpg|jpeg|gif|bmp|webp)$/i.test(name)
+    : fmt === "docx" ? /\.(docx|doc)$/i.test(name)
+    : fmt === "pdf" ? /\.pdf$/i.test(name)
+    : fmt === "xlsx" ? /\.(xlsx|xls)$/i.test(name)
+    : true;
+
+  // name check
+  const nameOk = firstName.length < 2 || name.includes(firstName) ||
+    (firstName.length >= 3 && name.includes(firstName.substring(0, 3)));
+
+  const ufb = document.getElementById("upload-fb");
+
+  if (!fmtOk) {
+    if (ufb) { ufb.className = "fb show err"; ufb.innerHTML = "❌ Falsches Format! Erwartet: " + fmt; }
+    return;
+  }
+  if (!nameOk) {
+    if (ufb) { ufb.className = "fb show err"; ufb.innerHTML = "❌ Dateiname muss deinen Vornamen (" + playerName + ") enthalten!"; }
+    return;
+  }
+
+  if (ufb) ufb.className = "fb";
+  st.upload[st.curStep] = { file, valid: true };
+
+  const wrap = document.getElementById("confirm-wrap");
+  const prev = document.getElementById("confirm-preview");
+  if (wrap) wrap.classList.add("show");
+  if (prev) {
+    if (fmt === "image") {
+      const url = URL.createObjectURL(file);
+      prev.innerHTML = `<img src="${url}" style="max-width:100%;max-height:200px;border-radius:6px;border:1px solid #ddd"/><div style="font-size:.75rem;color:#888;margin-top:4px">${file.name} · ${Math.round(file.size/1024)} KB</div>`;
+    } else {
+      prev.innerHTML = `<div style="font-size:2rem">📄</div><div style="font-weight:700">${file.name}</div><div style="font-size:.75rem;color:#888">${Math.round(file.size/1024)} KB</div>`;
+    }
+  }
+}
+
+function confirmUpload() {
+  const st = stationState[curStation];
+  const step = STATIONS[curStation].steps[st.curStep];
+  if (st.stepDone[st.curStep]) return;
+  const up = st.upload[st.curStep];
+  if (!up || !up.valid) { showFb(false, "Bitte erst eine Datei auswählen!"); return; }
+  finishStep(true, step.pts);
+}
+
+function rejectUpload() {
+  const st = stationState[curStation];
+  st.upload[st.curStep] = null;
+  const wrap = document.getElementById("confirm-wrap");
+  if (wrap) wrap.classList.remove("show");
+  const inp = document.getElementById("file-inp");
+  if (inp) inp.value = "";
+  const ufb = document.getElementById("upload-fb");
+  if (ufb) { ufb.className = "fb show err"; ufb.innerHTML = "Wähle eine neue Datei aus!"; }
+}
+
+// ════════════════════════════════════════════════════
+// FINISH STEP
+// ════════════════════════════════════════════════════
+function finishStep(ok, pts) {
+  const st = stationState[curStation];
+  if (st.stepLocked) return;
+  st.stepLocked = true;
+  st.stepDone[st.curStep] = true;
+
+  if (window._stepTimer) { clearTimeout(window._stepTimer); window._stepTimer = null; }
+
+  const hintUsed = document.getElementById("hbox") &&
+    document.getElementById("hbox").classList.contains("show");
+  const awarded = ok ? (hintUsed ? Math.round(pts * 0.6) : pts) : 0;
+  if (ok) score += awarded;
+  document.getElementById("scorenum").textContent = score;
+
+  showFb(ok, ok ? `✅ Richtig! +${awarded} Punkte` : `❌ Leider falsch – schau dir die richtige Antwort oben an.`);
+
+  const actions = document.querySelector(".step-actions");
+  if (actions) actions.style.display = "none";
+
+  window._stepTimer = setTimeout(() => {
+    st.stepLocked = false;
+    st.curStep++;
+    const s = STATIONS[curStation];
+    if (st.curStep >= s.steps.length) completeStation();
+    else renderStep();
+  }, ok ? 1800 : 3000);
+}
+
+// ════════════════════════════════════════════════════
+// COMPLETE STATION
+// ════════════════════════════════════════════════════
+function completeStation() {
+  stationDone[curStation] = true;
+  revealLetter(curStation);
+  updateNavDots();
+  updateTopBar();
+
+  // show completion banner in station area
+  const allDone = stationDone.every(Boolean);
+  const nextIdx = stationDone.findIndex((d, i) => !d && i > curStation);
+  const area = document.getElementById("station-area");
+  if (!area) return;
+
+  let nextBtn = "";
+  if (allDone) {
+    nextBtn = `<button class="btn btn-g" style="margin-top:1rem" onclick="showWin()">🏆 Zur Auswertung!</button>`;
+  } else {
+    const next = nextIdx >= 0 ? nextIdx : stationDone.findIndex(d => !d);
+    nextBtn = `<button class="btn btn-g" style="margin-top:1rem" onclick="goToStation(${next})">Weiter zu Station ${next+1} →</button>`;
+  }
+
+  area.innerHTML = `<div class="card" style="text-align:center;border-top:4px solid var(--g)">
+    <div style="font-size:3rem;margin-bottom:.5rem">🎉</div>
+    <h2 style="color:var(--g);font-size:2rem">Station ${curStation+1} erledigt!</h2>
+    ${LETTER_STATIONS.includes(curStation) ? `<div style="background:var(--goldp);border:2px solid var(--goldl);border-radius:8px;padding:.75rem 1rem;margin:1rem 0;display:inline-block;font-weight:800;color:var(--gold)">🔑 Buchstabe <strong style="color:var(--g);font-size:1.5rem">${SOLUTION[LETTER_STATIONS.indexOf(curStation)]}</strong> freigeschaltet!</div>` : ""}
+    <p style="color:var(--muted);font-size:.9rem;margin:.5rem 0">Schreib den Buchstaben auf dein Blatt!</p>
+    ${nextBtn}
+    <div style="margin-top:.75rem"><button class="btn-skip" onclick="goToStation(${curStation})">Nochmal ansehen</button></div>
+  </div>`;
+}
+
+// ════════════════════════════════════════════════════
+// HINT & SKIP
+// ════════════════════════════════════════════════════
+function showHint() {
+  const box = document.getElementById("hbox");
+  if (box) box.classList.add("show");
+  hintsUsed++;
+  // hide hint button
+  const actions = document.querySelector(".step-actions");
+  if (actions) {
+    const btns = actions.querySelectorAll(".btn-skip");
+    if (btns[0]) btns[0].style.display = "none";
+  }
+}
+
+function skipStep() {
+  const st = stationState[curStation];
+  if (st.stepLocked) return;
+  st.stepLocked = true;
+  st.stepDone[st.curStep] = true;
+  // clear any pending auto-advance
+  if (window._stepTimer) { clearTimeout(window._stepTimer); window._stepTimer = null; }
+  const actions = document.querySelector(".step-actions");
+  if (actions) actions.style.display = "none";
+  showFb(false, "⏭ Übersprungen.");
+  window._stepTimer = setTimeout(() => {
+    st.stepLocked = false;
+    st.curStep++;
+    const s = STATIONS[curStation];
+    if (st.curStep >= s.steps.length) completeStation();
+    else renderStep();
+  }, 900);
+}
+
+// ════════════════════════════════════════════════════
+// FEEDBACK
+// ════════════════════════════════════════════════════
+function showFb(ok, msg) {
+  const fb = document.getElementById("fb");
+  if (!fb) return;
+  fb.className = "fb show " + (ok ? "ok" : "err");
+  fb.innerHTML = msg;
+}
+
+// ════════════════════════════════════════════════════
+// WIN
+// ════════════════════════════════════════════════════
+function showWin() {
+  showScreen("s-win");
+  document.getElementById("wname").textContent = playerName + " – Mission erfüllt!";
+  document.getElementById("solword").textContent = SOLUTION;
+  document.getElementById("wst").textContent = stationDone.filter(Boolean).length;
+  document.getElementById("wsp").textContent = score;
+  document.getElementById("wsh").textContent = hintsUsed;
+}
+
+function restartGame() {
+  showScreen("s-intro");
+}
+</script>
+</body>
+</html>
